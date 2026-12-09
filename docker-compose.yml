@@ -1,0 +1,20 @@
+services:
+  ibmmq:
+    build:
+      context: ./docker/mq
+      dockerfile: Dockerfile
+    container_name: ibmmq-broker
+    environment:
+      - LICENSE=accept
+      - MQ_QMGR_NAME=QM1
+      - MQ_APP_PASSWORD=passw0rd
+      - MQ_ADMIN_PASSWORD=passw0rd
+    ports:
+      - "1414:1414"   # MQI Listener
+      - "9443:9443"   # IBM MQ Web Console & REST API
+    volumes:
+      - mq_data:/mnt/mqm
+    restart: unless-stopped
+
+volumes:
+  mq_data:

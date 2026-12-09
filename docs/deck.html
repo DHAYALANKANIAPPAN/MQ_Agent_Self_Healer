@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IBM MQ Load Test, Observability &amp; Self-Healing Agent — Deck</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111a2e;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .deck {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 48px;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1120px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 44px 52px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      animation: fadeIn 0.2s ease-out;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 40px; line-height: 1.15; margin-bottom: 16px; }
+    h2 { font-size: 30px; line-height: 1.2; margin-bottom: 20px; }
+    p.lead { font-size: 18px; line-height: 1.6; color: var(--muted); margin-bottom: 26px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .box h3 { font-size: 16px; margin-bottom: 8px; color: #f8fafc; }
+    .box p, .box li { font-size: 14px; line-height: 1.55; color: var(--muted); }
+    .box ul { padding-left: 18px; }
+    .kpi { font-size: 32px; font-weight: 800; margin: 6px 0; }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .amber { color: var(--amber); }
+    .blue { color: var(--accent); }
+    .purple { color: var(--purple); }
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 22px 0;
+      flex-wrap: wrap;
+    }
+    .node {
+      flex: 1;
+      min-width: 150px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .node strong { display: block; font-size: 14px; margin-bottom: 4px; color: #f8fafc; }
+    .node span { font-size: 12px; color: var(--muted); }
+    .arrow { color: var(--accent); font-size: 20px; font-weight: 700; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #bae6fd;
+    }
+    pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: #cbd5e1;
+      overflow-x: auto;
+    }
+    .controls {
+      height: 58px;
+      border-top: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(11, 17, 32, 0.95);
+    }
+    .controls button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .controls button:hover { background: #334155; }
+    .controls .counter { font-size: 13px; color: var(--muted); }
+    @media print {
+      body { overflow: visible; height: auto; background: #fff; color: #0f172a; }
+      .deck { display: block; padding: 0; }
+      .slide { display: block !important; page-break-after: always; box-shadow: none; margin: 16px 0; }
+      .controls { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck">
+    <section class="slide active">
+      <span class="tag">Project Overview</span>
+      <h1>IBM MQ High-Concurrency Benchmark &amp; Self-Healing Observability</h1>
+      <p class="lead">
+        End-to-end payment messaging pipeline built in Go and IBM MQ using a real 144 MB Kaggle financial dataset—complete with live Prometheus/Loki/Grafana observability, an autonomous self-healing agent, and automated Playwright verification.
+      </p>
+      <div class="grid-4">
+        <div class="box">
+          <h3>Peak Throughput</h3>
+          <div class="kpi green">722 msg/s</div>
+          <p>50,000 Kaggle messages sent with 0 errors in 69.23s</p>
+        </div>
+        <div class="box">
+          <h3>Dataset Size</h3>
+          <div class="kpi blue">144 MB</div>
+          <p>284,807 real credit card rows streamed row-by-row</p>
+        </div>
+        <div class="box">
+          <h3>OOM Detection</h3>
+          <div class="kpi red">91–294 MB</div>
+          <p>Contrasted against ~3 MB safe streaming heap</p>
+        </div>
+        <div class="box">
+          <h3>Auto-Heal Agent</h3>
+          <div class="kpi purple">Closed Loop</div>
+          <p>Reads Loki logs &amp; MQ depth, suggests &amp; heals</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Architecture</span>
+      <h2>End-to-End Messaging &amp; Observability Pipeline</h2>
+      <p class="lead">Producer floods, consumer drains &amp; inspects fraud flags, and the observability agent continuously monitors logs and queue health.</p>
+      <div class="flow">
+        <div class="node">
+          <strong>Kaggle CSV (144 MB)</strong>
+          <span>creditcard.csv (284k rows)</span>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+          <strong>Go Producer (:8080)</strong>
+          <span>32 workers (cmd/flooder)</span>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+          <strong>IBM MQ Broker</strong>
+          <span>QM1 → APP.PAYMENTS.IN</span>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+          <strong>Go Consumer (:8081)</strong>
+          <span>16 workers + Fraud check</span>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="box">
+          <h3>Metrics &amp; Dashboards</h3>
+          <p>Host <strong>Prometheus</strong> (<code>:9090</code>) scrapes Producer (<code>:8080</code>), Consumer (<code>:8081</code>), and Agent (<code>:8000</code>), visualized on a unified <strong>Grafana</strong> dashboard (<code>:3000</code>).</p>
+        </div>
+        <div class="box">
+          <h3>Structured Logs</h3>
+          <p>All three Go services push JSON milestone, queue-full, OOM, and self-heal events directly to <strong>Loki</strong> (<code>:3100</code>).</p>
+        </div>
+        <div class="box">
+          <h3>Self-Healing Agent</h3>
+          <p><strong>cmd/agent</strong> polls Loki logs &amp; MQ REST MQSC depth, emits flood suggestions, scales <code>MAXDEPTH</code>, and drains backlogs.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Failure Modes Tested</span>
+      <h2>Streaming Safety vs. OOM &amp; Queue Overflow</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3 class="red">1. Controlled OOM Mode (<code>OOM_MODE=true</code>)</h3>
+          <ul>
+            <li>Demonstrates why naive full-file loading (<code>csv.ReadAll()</code>) + retained buffers fails on large datasets.</li>
+            <li><code>OOM_LIMIT_MB=64</code> trips immediately at <code>88.27 MiB</code>; <code>OOM_LIMIT_MB=256</code> floods mid-run before spiking to <code>~294 MB</code>.</li>
+            <li>Exports <code>ibmmq_flood_heap_alloc_bytes</code> &amp; <code>ibmmq_flood_oom_events_total</code> and logs <code>oom_exception</code> to Loki.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3 class="amber">2. Queue-Full Overflow (<code>MAXDEPTH(200)</code>)</h3>
+          <ul>
+            <li>Tested congestion by limiting <code>APP.PAYMENTS.IN</code> to <code>200</code> messages and running a <code>1,000</code>-message flood.</li>
+            <li>Cleanly accepted <code>200</code> messages (<code>100%</code> queue full) and rejected <code>800</code> with <code>MQRC_Q_FULL (2053)</code>.</li>
+            <li>Plotted accepted vs. failed counts in real time on Grafana and logged <code>mq_put_failed</code> to Loki.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="box" style="margin-top: 18px;">
+        <h3 class="green">Normal Bounded Streaming (<code>OOM_MODE=false</code>)</h3>
+        <p>Streams CSV rows line-by-line through a bounded 128-slot channel across 32 goroutines—staying flat at <strong>~3 MB heap</strong> even across <code>50,000</code> messages.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Autonomous Operations</span>
+      <h2>Data Observability &amp; Self-Healing Agent (<code>cmd/agent</code>)</h2>
+      <p class="lead">Automatically reads Loki logs and IBM MQ queue depth, recommends safe flood parameters, and heals incidents without manual intervention.</p>
+      <div class="grid-3">
+        <div class="box">
+          <h3>1. Observe</h3>
+          <ul>
+            <li>Queries Loki <code>{job=~"ibmmq-flooder|ibmmq-consumer"}</code> for <code>MQRC_Q_FULL</code> &amp; <code>oom_exception</code>.</li>
+            <li>Polls MQ REST MQSC for live <code>CURDEPTH</code> and <code>MAXDEPTH</code>.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>2. Suggest</h3>
+          <ul>
+            <li>Emits actionable recommendations to Loki (<code>job="ibmmq-agent"</code>) &amp; <code>/status</code> JSON.</li>
+            <li>Advises scaling <code>MAXDEPTH</code>, draining backlog, or switching off <code>OOM_MODE</code>.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>3. Self-Heal</h3>
+          <ul>
+            <li>Auto-scales <code>MAXDEPTH</code> via <code>ALTER QLOCAL</code> (e.g., <code>200 → 10000</code>).</li>
+            <li>Auto-drains congested queues and runs a safe 500-row streaming recovery verification.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Consumer &amp; Verification</span>
+      <h2>Live Consumer Drain &amp; Automated Playwright Proofs</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Go Consumer (<code>cmd/consumer</code>)</h3>
+          <ul>
+            <li>16 concurrent workers pulling messages via IBM MQ REST <code>DELETE</code>.</li>
+            <li>Inspects each consumed Kaggle JSON transaction for <code>Class=1</code> / <code>isFraud=1</code>.</li>
+            <li>Exposes <code>ibmmq_consumer_messages_consumed_total</code> &amp; <code>ibmmq_consumer_fraud_flagged_total</code> on <code>:8081/metrics</code>.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Playwright UI Verifier (<code>cmd/verifier</code>)</h3>
+          <ul>
+            <li>Headless Chromium logs into IBM MQ Web Console (<code>:9443</code>) and verifies <code>APP.PAYMENTS.IN</code> depth.</li>
+            <li>Logs into Grafana (<code>:3000</code>), validates Prometheus &amp; Loki datasources, and opens the dashboard.</li>
+            <li>Saves <code>mq_console_proof.png</code> &amp; <code>grafana_proof.png</code> automatically.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Live Runbook</span>
+      <h2>Quick Demo Commands &amp; Endpoints</h2>
+      <div class="grid-2">
+        <div>
+          <pre># 1. Run Producer (Normal 5,000-row flood)
+cd ~/ibmmq-loadtest-bench/cmd/flooder
+MAX_ROWS=5000 ./flooder
+
+# 2. Run Consumer (Drain &amp; count fraud flags)
+cd ~/ibmmq-loadtest-bench/cmd/consumer
+./consumer
+
+# 3. Run Observability &amp; Self-Healing Agent
+cd ~/ibmmq-loadtest-bench/cmd/agent
+./agent</pre>
+        </div>
+        <div class="box">
+          <h3>Live Dashboards &amp; Proof</h3>
+          <ul>
+            <li><strong>Grafana Dashboard:</strong><br /><code>http://localhost:3000/d/ibmmq-loadtest/ibm-mq-load-test-and-oom-observability</code></li>
+            <li style="margin-top: 8px;"><strong>IBM MQ Web Console:</strong><br /><code>https://localhost:9443/ibmmq/console/</code></li>
+            <li style="margin-top: 8px;"><strong>Agent Status JSON:</strong><br /><code>http://localhost:8000/status</code></li>
+            <li style="margin-top: 8px;"><strong>Playwright Proof Script:</strong><br /><code>cd ~/ibmmq-loadtest-bench/cmd/verifier &amp;&amp; node verify.mjs</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <button id="prevBtn" type="button">← Previous</button>
+    <div class="counter" id="counter">Slide 1 / 6</div>
+    <button id="nextBtn" type="button">Next →</button>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    let idx = 0;
+
+    function show(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      counter.textContent = `Slide ${idx + 1} / ${slides.length}  (Use ← / → keys)`;
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => show(idx - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => show(idx + 1));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') show(idx + 1);
+      if (e.key === 'ArrowLeft') show(idx - 1);
+    });
+    show(0);
+  </script>
+</body>
+</html>

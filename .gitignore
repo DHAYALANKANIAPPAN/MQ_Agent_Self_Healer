@@ -1,0 +1,17 @@
+# Python virtual environment
+.venv/
+
+# Large Kaggle CSV dataset (>100 MB GitHub limit)
+datasets/*.csv
+
+# Compiled Go binaries
+cmd/flooder/flooder
+cmd/consumer/consumer
+cmd/agent/agent
+
+# Node dependencies
+cmd/verifier/node_modules/
+
+# Logs & OS artifacts
+*.log
+.DS_Store

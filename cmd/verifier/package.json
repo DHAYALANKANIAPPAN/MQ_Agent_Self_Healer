@@ -1,0 +1,12 @@
+{
+  "name": "ibmmq-verifier",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "verify": "node verify.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.52.0"
+  }
+}
